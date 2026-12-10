@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turko</title>
+<style>
+:root{--bg:#f5f6fa;--panel:#fff;--soft:#eef0f5;--text:#1b1f2a;--muted:#6b7280;--line:#e3e6ee;--accent:#4f46e5;--accent-d:#4338ca;--accent-soft:#eef2ff;--bad:#dc2626;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1117;--panel:#171a23;--soft:#1e2230;--text:#e5e7eb;--muted:#9ca3af;--line:#272b36;--accent:#818cf8;--accent-d:#a5b4fc;--accent-soft:#1e1f3b;--bad:#f87171;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+.brand{font-weight:800;font-size:18px;letter-spacing:-.01em}
+.card{width:min(400px,100%);max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 10px 30px rgba(15,23,42,.06);animation:up .4s both}
+.field{display:block;width:100%;padding:10px 12px;margin:8px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);outline:0}
+.field:focus{border-color:var(--accent)}
+.btn{display:block;width:100%;padding:10px 14px;margin-top:10px;border-radius:10px;background:var(--accent);color:#fff;font-weight:600}
+.btn:hover{background:var(--accent-d)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.btn.sm{display:inline-block;width:auto;margin:0;padding:8px 12px}
+.link{display:inline-block;margin-top:10px;color:var(--accent);font-size:14px;text-decoration:underline;padding:4px 0}
+.err{color:var(--bad);font-size:14px;margin:10px 0 0}
+.note{color:var(--muted);font-size:14px;background:var(--soft);padding:10px 12px;border-radius:10px;margin:10px 0}
+.auth{position:fixed;inset:0;display:grid;place-items:center;padding:16px}
+.tabs{display:flex;gap:4px;margin:14px 0 4px;padding:4px;background:var(--soft);border-radius:12px}
+.tab{flex:1;padding:8px;border-radius:9px;color:var(--muted)}
+.tab.on{background:var(--panel);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:16px 0 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.app{position:fixed;inset:0;display:grid;grid-template-columns:270px minmax(0,1fr)}
+.side{display:flex;flex-direction:column;min-height:0;padding:16px 12px;background:var(--panel);border-right:1px solid var(--line);transition:transform .3s}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 14px}
+.list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.ci{display:block;width:100%;text-align:left;padding:9px 10px;border-radius:9px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci:hover{background:var(--soft)}
+.ci.on{background:var(--accent-soft);color:var(--accent)}
+.sf{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.acct{font-size:14px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 8px;border-radius:9px}
+.acct:hover{background:var(--soft)}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.top{display:flex;align-items:center;gap:12px;height:54px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.menu{display:none;padding:6px 9px;border-radius:8px;background:var(--soft)}
+.title{font-weight:650;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.stage{flex:1;min-height:0;overflow-y:auto;padding:24px 20px}
+.wrap{max-width:740px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.hero{padding-top:8vh;animation:up .5s both}
+.hero h1{font-size:30px;font-weight:750;letter-spacing:-.02em;margin:0 0 6px}
+.hero p{color:var(--muted);margin:0}
+#thread{display:flex;flex-direction:column;gap:18px}
+.msg{animation:up .35s both}
+.msg.user{align-self:flex-end;max-width:85%;background:var(--accent);color:#fff;padding:10px 14px;border-radius:14px 14px 4px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.bot{overflow-wrap:anywhere}
+.msg p{margin:.5em 0}
+.msg pre{background:var(--soft);padding:12px;border-radius:10px;overflow:auto}
+.foot{padding:12px 20px 16px}
+.box{max-width:740px;margin:0 auto;display:flex;align-items:flex-end;gap:10px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.box:focus-within{border-color:var(--accent)}
+.box textarea{flex:1;min-width:0;border:0;outline:0;resize:none;background:transparent;padding:6px 4px;min-height:24px;max-height:160px;font-size:16px}
+.modal{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(15,23,42,.4)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.row h2{font-size:18px;margin:0}
+.toast{position:fixed;left:0;right:0;bottom:96px;margin:auto;width:max-content;max-width:90vw;z-index:60;background:var(--text);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:14px;animation:up .3s both}
+#setupSec{z-index:45;background:rgba(15,23,42,.4)}
+#banner{margin:10px 20px 0}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:760px){
+.app{grid-template-columns:minmax(0,1fr)}
+.side{position:fixed;top:0;bottom:0;left:0;width:280px;z-index:30;transform:translateX(-100%);box-shadow:0 0 30px rgba(15,23,42,.15)}
+.app.open .side{transform:none}
+.menu{display:inline-block}
+.foot{padding:10px 12px 14px}
+}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section id="auth" class="auth" hidden>
+<div class="card">
+<div class="brand">Turko</div>
+
+<div class="tabs"><button class="tab on" id="tLogin" type="button">Giriş yap</button><button class="tab" id="tReg" type="button">Kayıt ol</button></div>
+<form id="form">
+<input class="field" id="nm" placeholder="Görünen ad" autocomplete="name" hidden>
+<input class="field" id="em" type="email" placeholder="E-posta" autocomplete="email" required>
+<input class="field" id="pw" type="password" placeholder="Şifre (en az 6 karakter)" autocomplete="current-password" minlength="6" required>
+<button class="btn" id="go" type="submit">Giriş yap</button>
+</form>
+<div class="or">veya</div>
+<button class="btn ghost" id="gbtn" type="button">Google ile devam et</button>
+<button class="link" id="forgot" type="button">Şifremi unuttum</button>
+<button class="link" id="openSet" type="button">Kurulum ayarları</button>
+<p id="aerr" class="err" hidden></p>
+</div>
+</section>
+<section id="app" class="app" hidden>
+<aside class="side">
+<div class="sh"><span class="brand">Turko</span><button class="btn sm" id="newChat" type="button">Yeni sohbet</button></div>
+<div class="list" id="list"></div>
+<div class="sf"><button class="link" id="sugBtn" type="button">Öneri gönder</button><button class="acct" id="acct" type="button"></button></div>
+</aside>
+<main class="main">
+<header class="top"><button class="menu" id="menu" type="button" aria-label="Sohbetler">☰</button><span class="title" id="title">Yeni sohbet</span><span class="pill" id="ai">Yapay zeka kapalı</span></header>
+<p id="banner" class="note" hidden></p>
+<div class="stage" id="stage"><div class="wrap">
+<div class="hero" id="hero"><h1>Merhaba<span id="who"></span></h1><p>Bir şey yazarak başla. Sohbetlerin hesabında saklanır.</p></div>
+<div id="thread"></div>
+</div></div>
+<footer class="foot"><div class="box"><textarea id="input" rows="1" placeholder="Mesaj yaz…"></textarea><button class="btn sm" id="send" type="button" disabled>Gönder</button></div></footer>
+</main>
+</section>
+<section id="setupSec" class="auth" hidden><div class="card">
+<div class="brand">Kurulum</div>
+<p class="note">Firebase Console'da web uygulamanı ekleyince çıkan ayar kodunu aşağıya yapıştır. Sunucu adresin varsa onu da gir.</p>
+<textarea class="field" id="fbc" rows="7" placeholder="apiKey, projectId gibi alanları içeren kodu buraya yapıştır"></textarea>
+<input class="field" id="aiu" placeholder="Sunucu adresi (isteğe bağlı)">
+<button class="btn" id="saveCfg" type="button">Kaydet ve aç</button>
+<button class="link" id="cancelCfg" type="button">Vazgeç</button>
+<p id="serr" class="err" hidden></p>
+</div></section>
+<div class="modal" id="modal" hidden><div class="card"><div class="row"><h2 id="mT"></h2><button class="link" id="mX" type="button">Kapat</button></div><div id="mB"></div></div></div>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,sendPasswordResetEmail,sendEmailVerification,updateProfile,updatePassword,linkWithCredential,EmailAuthProvider,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,doc,getDoc,setDoc,collection,getDocs,query,orderBy,addDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+// Firebase ayarları ve sunucu adresi kurulum ekranından girilir ve bu tarayıcıda saklanır.
+const SAVED=(()=>{try{return JSON.parse(localStorage.getItem('turko_cfg')||'{}');}catch(e){return {};}})();
+const FIREBASE_CONFIG=SAVED.fb||null;
+let AI_URL=SAVED.ai||'';
+
+
+
+const $=s=>document.querySelector(s);
+const configured=!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.projectId);
+let auth=null,db=null,user=null,cur=null,chats=[],busy=false,mode='login';
+
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function md(src){return String(src).split('```').map((p,i)=>i%2?`<pre><code>${esc(p.replace(/^[^\n]*\n/,''))}</code></pre>`:p.split(/\n\s*\n/).filter(x=>x.trim()).map(x=>`<p>${esc(x).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')}</p>`).join('')).join('');}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200);}
+function mapErr(e){const c=(e&&e.code)||'';const M={'auth/invalid-email':'E-posta adresi geçersiz.','auth/user-not-found':'E-posta veya şifre hatalı.','auth/wrong-password':'E-posta veya şifre hatalı.','auth/invalid-credential':'E-posta veya şifre hatalı.','auth/email-already-in-use':'Bu e-posta ile zaten bir hesap var. Giriş yap.','auth/weak-password':'Şifre en az 6 karakter olmalı.','auth/too-many-requests':'Çok fazla deneme yapıldı. Biraz bekle.','auth/popup-closed-by-user':'Google penceresi kapandı.','auth/cancelled-popup-request':'Google penceresi kapandı.','auth/popup-blocked':'Tarayıcı açılır pencereyi engelledi.','auth/requires-recent-login':'Güvenlik için çıkış yapıp tekrar giriş yap.','auth/network-request-failed':'Bağlantı sorunu. İnterneti kontrol et.','auth/account-exists-with-different-credential':'Bu e-posta başka bir giriş yöntemiyle açılmış.','permission-denied':'Bu işlem için iznin yok.'};return M[c]||'Bir sorun oluştu ('+(c||'bilinmiyor')+').';}
+function showErr(m){const p=$('#aerr');p.textContent=m;p.hidden=false;}
+function setMode(m){mode=m;$('#tLogin').classList.toggle('on',m==='login');$('#tReg').classList.toggle('on',m==='reg');$('#nm').hidden=m!=='reg';$('#go').textContent=m==='reg'?'Kayıt ol':'Giriş yap';$('#pw').setAttribute('autocomplete',m==='reg'?'new-password':'current-password');$('#aerr').hidden=true;}
+function openModal(t,h){$('#mT').textContent=t;$('#mB').innerHTML=h;$('#modal').hidden=false;}
+function closeModal(){$('#modal').hidden=true;}
+
+function openSetup(first){
+  $('#fbc').value='';$('#aiu').value=AI_URL||'';
+  $('#cancelCfg').hidden=!!first;$('#serr').hidden=true;
+  $('#setupSec').hidden=false;
+}
+function parseCfg(t){const o={};for(const m of String(t).matchAll(/(\w+)\s*:\s*["']([^"']+)["']/g))o[m[1]]=m[2];return o;}
+function wireSetup(){
+  $('#openSet').onclick=()=>openSetup(false);
+  $('#cancelCfg').onclick=()=>{$('#setupSec').hidden=true;};
+  $('#saveCfg').onclick=()=>{
+    const o=parseCfg($('#fbc').value);
+    const fb=(o.apiKey&&o.projectId)?{apiKey:o.apiKey,authDomain:o.authDomain||(o.projectId+'.firebaseapp.com'),projectId:o.projectId,storageBucket:o.storageBucket||'',messagingSenderId:o.messagingSenderId||'',appId:o.appId||''}:FIREBASE_CONFIG;
+    if(!fb){$('#serr').textContent='Firebase ayar kodu okunamadı. apiKey ve projectId alanları olmalı.';$('#serr').hidden=false;return;}
+    try{localStorage.setItem('turko_cfg',JSON.stringify({fb,ai:$('#aiu').value.trim()}));}
+    catch(e){$('#serr').textContent='Bu tarayıcıda ayar kaydedilemiyor.';$('#serr').hidden=false;return;}
+    location.reload();
+  };
+}
+function wire(){
+  $('#tLogin').onclick=()=>setMode('login');
+  $('#tReg').onclick=()=>setMode('reg');
+  $('#form').onsubmit=async e=>{
+    e.preventDefault();
+    const em=$('#em').value.trim(),pw=$('#pw').value;
+    try{
+      if(mode==='reg'){
+        if(pw.length<6)return showErr('Şifre en az 6 karakter olmalı.');
+        const c=await createUserWithEmailAndPassword(auth,em,pw);
+        const n=$('#nm').value.trim();
+        if(n){await updateProfile(c.user,{displayName:n});await setDoc(doc(db,'users',c.user.uid),{name:n,email:em,updated:Date.now()},{merge:true});}
+        sendEmailVerification(c.user).catch(()=>{});
+        toast('Hesabın oluşturuldu. Doğrulama e-postası gönderildi.');
+      }else await signInWithEmailAndPassword(auth,em,pw);
+    }catch(err){showErr(mapErr(err));}
+  };
+  $('#gbtn').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());}catch(err){showErr(mapErr(err));}};
+  $('#forgot').onclick=async()=>{const em=$('#em').value.trim();if(!em)return showErr('Önce e-posta adresini yaz.');try{await sendPasswordResetEmail(auth,em);toast('Sıfırlama bağlantısı gönderildi. Spam klasörüne de bak.');}catch(err){showErr(mapErr(err));}};
+  $('#newChat').onclick=()=>{cur=null;$('#app').classList.remove('open');renderMessages();renderList();};
+  $('#menu').onclick=()=>$('#app').classList.toggle('open');
+  $('#acct').onclick=openAccount;
+  $('#sugBtn').onclick=openSuggest;
+  $('#send').onclick=send;
+  $('#input').addEventListener('input',fit);
+  $('#input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send();}});
+  $('#mX').onclick=closeModal;
+  $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+}
+
+async function loadChats(){const s=await getDocs(query(collection(db,'users',user.uid,'chats'),orderBy('updated','desc')));chats=s.docs.map(d=>({...d.data(),id:d.id}));}
+const saveChat=c=>setDoc(doc(db,'users',user.uid,'chats',c.id),{title:c.title,turns:c.turns,updated:c.updated});
+
+async function onUser(u){
+  user=u;
+  if(!u){cur=null;chats=[];$('#app').hidden=true;$('#auth').hidden=false;return;}
+  try{await setDoc(doc(db,'users',u.uid),{name:u.displayName||'',email:u.email||'',updated:Date.now()},{merge:true});await loadChats();}
+  catch(e){toast(mapErr(e));}
+  await applyRemoteConfig();
+  $('#auth').hidden=true;$('#app').hidden=false;cur=null;drawAll();
+}
+
+async function applyRemoteConfig(){
+  try{
+    const s=await getDoc(doc(db,'config','app'));
+    if(!s.exists())return;
+    const c=s.data();
+    if(c.name){document.title=c.name;document.querySelectorAll('.brand').forEach(b=>b.textContent=c.name);}
+    if(c.accent)document.documentElement.style.setProperty('--accent',c.accent);
+    if(c.banner){const b=$('#banner');b.textContent=c.banner;b.hidden=false;}
+  }catch(e){}
+}
+function drawAll(){
+  $('#acct').textContent=user?(user.displayName||user.email||'Hesap'):'';
+  $('#who').textContent=user&&user.displayName?', '+user.displayName.split(' ')[0]:'';
+  $('#ai').textContent=AI_URL?'Yapay zeka bağlı':'Yapay zeka kapalı';
+  renderList();renderMessages();
+}
+function renderList(){
+  $('#list').replaceChildren(...chats.map(c=>{const b=document.createElement('button');b.className='ci'+(c===cur?' on':'');b.textContent=c.title||'Sohbet';b.onclick=()=>{cur=c;$('#app').classList.remove('open');renderMessages();renderList();};return b;}));
+}
+function renderMessages(){
+  const t=cur?cur.turns:[];
+  $('#title').textContent=cur?(cur.title||'Sohbet'):'Yeni sohbet';
+  $('#hero').hidden=t.length>0;
+  $('#thread').replaceChildren(...t.map(x=>{const d=document.createElement('div');d.className='msg '+(x.role==='user'?'user':'bot');d.innerHTML=md(x.text);return d;}));
+  $('#stage').scrollTop=$('#stage').scrollHeight;
+}
+function note(t){const d=document.createElement('div');d.className='note';d.textContent=t;$('#thread').appendChild(d);$('#stage').scrollTop=$('#stage').scrollHeight;}
+function fit(){const i=$('#input');i.style.height='auto';i.style.height=Math.min(i.scrollHeight,160)+'px';$('#send').disabled=busy||!i.value.trim();}
+
+async function ask(messages){
+  const tok=await user.getIdToken();
+  const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({messages})});
+  if(!r.ok)throw new Error('ai '+r.status);
+  return (await r.json()).text||'';
+}
+async function send(){
+  const t=$('#input').value.trim();
+  if(!t||busy)return;
+  $('#input').value='';busy=true;fit();
+  try{
+    if(!cur){cur={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:'',turns:[],updated:0};chats.unshift(cur);}
+    const c=cur;
+    if(!c.turns.length)c.title=t.length>40?t.slice(0,40)+'…':t;
+    c.turns.push({role:'user',text:t});c.updated=Date.now();
+    renderMessages();renderList();
+    if(AI_URL){
+      try{const text=await ask(c.turns.map(x=>({role:x.role==='user'?'user':'assistant',content:x.text})));c.turns.push({role:'bot',text});c.updated=Date.now();renderMessages();}
+      catch(e){toast('Yapay zeka yanıt veremedi.');}
+    }else note('Yapay zeka bu sürümde henüz bağlı değil. Mesajın sohbetine kaydedildi.');
+    await saveChat(c);
+    renderList();
+  }catch(e){toast(mapErr(e));}
+  finally{busy=false;fit();}
+}
+
+function openAccount(){
+  const hasPw=user.providerData.some(p=>p.providerId==='password');
+  openModal('Hesabın',`<input class="field" id="aN" maxlength="40" placeholder="Görünen ad"><button class="btn" id="aNs" type="button">Adı kaydet</button>
+<p class="note">${hasPw?'Şifreni buradan değiştirebilirsin.':'Google ile girdiysen buradan bir şifre belirleyebilirsin; böylece e-posta ve şifreyle de girebilirsin.'}</p>
+<input class="field" id="aP" type="password" minlength="6" placeholder="Yeni şifre (en az 6 karakter)"><button class="btn" id="aPs" type="button">${hasPw?'Şifreyi değiştir':'Şifre belirle'}</button>
+${user.emailVerified?'':'<button class="link" id="aV" type="button">Doğrulama e-postası gönder</button>'}
+<button class="link" id="aSet" type="button">Sunucu ve Firebase ayarları</button>
+<button class="btn ghost" id="aO" type="button">Çıkış yap</button>`);
+  $('#aN').value=user.displayName||'';
+  $('#aNs').onclick=async()=>{const n=$('#aN').value.trim();try{await updateProfile(user,{displayName:n});await setDoc(doc(db,'users',user.uid),{name:n,updated:Date.now()},{merge:true});$('#who').textContent=n?', '+n.split(' ')[0]:'';renderAcct();toast('Ad kaydedildi.');}catch(e){toast(mapErr(e));}};
+  $('#aPs').onclick=async()=>{const p=$('#aP').value;if(p.length<6)return toast('Şifre en az 6 karakter olmalı.');try{if(hasPw)await updatePassword(user,p);else await linkWithCredential(user,EmailAuthProvider.credential(user.email,p));$('#aP').value='';toast('Şifren kaydedildi.');}catch(e){toast(mapErr(e));}};
+  if($('#aV'))$('#aV').onclick=async()=>{try{await sendEmailVerification(user);toast('Doğrulama e-postası gönderildi.');}catch(e){toast(mapErr(e));}};
+  $('#aO').onclick=async()=>{closeModal();await signOut(auth);};
+  $('#aSet').onclick=()=>{closeModal();openSetup(false);};
+}
+function renderAcct(){$('#acct').textContent=user?(user.displayName||user.email||'Hesap'):'';}
+function openSuggest(){
+  openModal('Öneri gönder','<textarea class="field" id="sg" rows="4" placeholder="Neyi değiştirmeli ya da eklemeliyiz?"></textarea><button class="btn" id="sgGo" type="button">Gönder</button>');
+  $('#sgGo').onclick=async()=>{const t=$('#sg').value.trim();if(!t)return;try{await addDoc(collection(db,'suggestions'),{uid:user.uid,text:t.slice(0,2000),at:serverTimestamp()});closeModal();toast('Öneriniz iletildi. Teşekkürler!');}catch(e){toast(mapErr(e));}};
+}
+
+wireSetup();
+if(!configured){openSetup(true);}
+else{
+  const fbApp=initializeApp(FIREBASE_CONFIG);
+  auth=getAuth(fbApp);db=getFirestore(fbApp);
+  wire();
+  onAuthStateChanged(auth,onUser);
+}
+</script>
+</body>
+</html>

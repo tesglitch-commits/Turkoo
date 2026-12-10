@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turko Yönetici</title>
+<style>
+:root{--bg:#f5f6fa;--panel:#fff;--soft:#eef0f5;--text:#1b1f2a;--muted:#6b7280;--line:#e3e6ee;--accent:#4f46e5;--accent-d:#4338ca;--accent-soft:#eef2ff;--bad:#dc2626;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1117;--panel:#171a23;--soft:#1e2230;--text:#e5e7eb;--muted:#9ca3af;--line:#272b36;--accent:#818cf8;--accent-d:#a5b4fc;--accent-soft:#1e1f3b;--bad:#f87171;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+.brand{font-weight:800;font-size:18px}
+.gate{min-height:100vh;display:grid;place-items:center;padding:16px}
+.card{width:min(460px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.field{display:block;width:100%;padding:10px 12px;margin:8px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.btn{display:block;width:100%;padding:10px 14px;margin-top:10px;border-radius:10px;background:var(--accent);color:#fff;font-weight:600}
+.btn:hover{background:var(--accent-d)}
+.btn.ghost{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.btn.sm{display:inline-block;width:auto;margin:0;padding:6px 10px;font-size:13px}
+.link{color:var(--accent);text-decoration:underline;font-size:14px;padding:4px 0}
+.note{color:var(--muted);font-size:14px;background:var(--soft);padding:10px 12px;border-radius:10px;margin:10px 0;overflow-wrap:anywhere}
+.uid{word-break:break-all}
+.err{color:var(--bad);font-size:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;padding:12px 16px 0;flex-wrap:wrap}
+.tab{padding:7px 12px;border-radius:10px;border:1px solid var(--line);color:var(--muted);font-size:14px}
+.tab[aria-selected=true]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.view{padding:14px 16px 40px;max-width:720px;margin:0 auto}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.item small{color:var(--muted)}
+.item p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
+.toast{position:fixed;left:0;right:0;bottom:20px;margin:auto;width:max-content;max-width:90vw;background:var(--text);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:14px;z-index:50}
+</style>
+</head>
+<body>
+<section id="gate" class="gate"><div class="card">
+<div class="brand">Turko Yönetici</div>
+<p id="gmsg" class="note">Yükleniyor…</p>
+<div id="login" hidden>
+<input class="field" id="em" type="email" placeholder="E-posta" autocomplete="email">
+<input class="field" id="pw" type="password" placeholder="Şifre" autocomplete="current-password">
+<button class="btn" id="li" type="button">Giriş yap</button>
+<button class="btn ghost" id="gg" type="button">Google ile gir</button>
+<p id="gerr" class="err" hidden></p>
+</div>
+<div id="denied" hidden>
+<p class="note">Bu hesap yönetici değil. Yönetici olmak için aşağıdaki kimliği Firebase'de admins koleksiyonuna ekle (ayrıntı Ayarlar sekmesinde).</p>
+<div class="note uid" id="uidBox"></div>
+<button class="btn ghost" id="out2" type="button">Çıkış yap</button>
+</div>
+</div></section>
+<section id="panel" hidden>
+<header class="top"><span class="brand">Turko Yönetici</span><span class="row"><a class="link" href="index.html">Uygulama</a><button class="link" id="out" type="button">Çıkış</button></span></header>
+<nav class="tabs"><button class="tab" data-t="sug" aria-selected="true">Öneriler</button><button class="tab" data-t="usr" aria-selected="false">Kullanıcılar</button><button class="tab" data-t="cfg" aria-selected="false">Ayarlar</button></nav>
+<main class="view" id="view"></main>
+</section>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,doc,getDoc,setDoc,deleteDoc,updateDoc,collection,getDocs,query,orderBy,limit} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const SAVED=(()=>{try{return JSON.parse(localStorage.getItem('turko_cfg')||'{}');}catch(e){return {};}})();
+let auth=null,db=null,me=null;
+const names={};
+
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3000);}
+function gerr(e){const p=$('#gerr');p.textContent=(e&&e.code)||String(e);p.hidden=false;}
+
+async function onUser(u){
+  me=u;
+  if(!u){$('#panel').hidden=true;$('#denied').hidden=true;$('#login').hidden=false;$('#gate').hidden=false;$('#gmsg').textContent='Yönetici girişi için hesabınla giriş yap.';return;}
+  let admin=false;
+  try{admin=(await getDoc(doc(db,'admins',u.uid))).exists();}catch(e){admin=false;}
+  if(!admin){$('#panel').hidden=true;$('#login').hidden=true;$('#denied').hidden=false;$('#uidBox').textContent=u.uid;$('#gate').hidden=false;$('#gmsg').textContent='Bu hesapla yönetici paneline giremezsin.';return;}
+  $('#gate').hidden=true;$('#panel').hidden=false;openTab('sug');
+}
+
+async function loadNames(uids){
+  await Promise.all(uids.map(async u=>{
+    if(names[u]!==undefined)return;
+    try{const s=await getDoc(doc(db,'users',u));names[u]=s.exists()?(s.data().name||s.data().email||'Kullanıcı'):'Kullanıcı';}
+    catch(e){names[u]='Kullanıcı';}
+  }));
+}
+
+async function viewSug(){
+  const v=$('#view');v.innerHTML='<p class="note">Yükleniyor…</p>';
+  const s=await getDocs(query(collection(db,'suggestions'),orderBy('at','desc'),limit(100)));
+  await loadNames([...new Set(s.docs.map(d=>d.data().uid).filter(Boolean))]);
+  if(!s.docs.length){v.innerHTML='<p class="note">Henüz öneri yok.</p>';return;}
+  v.innerHTML=s.docs.map(d=>{
+    const x=d.data(),t=x.at&&x.at.toDate?x.at.toDate().toLocaleString('tr-TR'):'';
+    return `<div class="item"><div class="row"><b>${esc(names[x.uid]||'Kullanıcı')}</b><small>${esc(t)}</small></div><p>${esc(x.text)}</p><div class="row"><button class="btn sm ghost" data-ok="${esc(d.id)}">${x.read?'Okundu':'Okundu işaretle'}</button><button class="btn sm ghost" data-del="${esc(d.id)}">Sil</button></div></div>`;
+  }).join('');
+  v.onclick=async e=>{
+    const b=e.target.closest('button');if(!b)return;
+    try{
+      if(b.dataset.del){if(!confirm('Bu öneri silinsin mi?'))return;await deleteDoc(doc(db,'suggestions',b.dataset.del));toast('Silindi.');}
+      else if(b.dataset.ok){await updateDoc(doc(db,'suggestions',b.dataset.ok),{read:true});}
+      viewSug();
+    }catch(err){toast(err.code||'İşlem yapılamadı.');}
+  };
+}
+
+async function viewUsr(){
+  const v=$('#view');v.innerHTML='<p class="note">Yükleniyor…</p>';
+  const s=await getDocs(collection(db,'users'));
+  const rows=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  v.innerHTML=`<p class="note">Toplam ${rows.length} kullanıcı. Sohbet içerikleri gizlidir ve burada görünmez.</p>`+rows.map(r=>{
+    const dt=typeof r.updated==='number'?new Date(r.updated).toLocaleDateString('tr-TR'):'';
+    return `<div class="item"><div class="row"><b>${esc(r.name||'(adsız)')}</b><small>${esc(dt)}</small></div><small>${esc(r.email||'')}</small></div>`;
+  }).join('');
+}
+
+async function viewCfg(){
+  const v=$('#view');v.innerHTML='<p class="note">Yükleniyor…</p>';
+  const s=await getDoc(doc(db,'config','app'));const c=s.exists()?s.data():{};
+  v.innerHTML=`<label>Uygulama adı<input class="field" id="cN" maxlength="30"></label>
+<label>Vurgu rengi<input class="field" id="cA" type="color"></label>
+<label>Duyuru (boş bırakırsan gizlenir)<textarea class="field" id="cB" rows="3"></textarea></label>
+<button class="btn" id="cS" type="button">Kaydet</button>
+<div class="item"><b>Yönetici ekleme</b><p>Yeni yöneticinin kimliğini Firebase'de Firestore > admins koleksiyonuna belge kimliği olarak ekle. Alan adı role, değeri owner olsun.</p><small class="uid">Senin kimliğin: ${esc(me.uid)}</small></div>`;
+  $('#cN').value=c.name||'Turko';$('#cA').value=c.accent||'#4f46e5';$('#cB').value=c.banner||'';
+  $('#cS').onclick=async()=>{try{await setDoc(doc(db,'config','app'),{name:$('#cN').value.trim()||'Turko',accent:$('#cA').value,banner:$('#cB').value.trim(),updated:Date.now()},{merge:true});toast('Kaydedildi. Kullanıcılar bir sonraki açılışta görür.');}catch(e){toast(e.code||'Kaydedilemedi.');}};
+}
+
+function openTab(t){
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));
+  ({sug:viewSug,usr:viewUsr,cfg:viewCfg})[t]().catch(e=>{$('#view').innerHTML='<p class="err">'+esc(e.code||e.message||e)+'</p>';});
+}
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>openTab(b.dataset.t));
+$('#out').onclick=()=>signOut(auth);
+$('#out2').onclick=()=>signOut(auth);
+
+if(!SAVED.fb){
+  $('#gmsg').textContent='Önce ana uygulamada kurulumu tamamla (index.html), sonra bu sayfaya dön.';
+}else{
+  $('#login').hidden=false;
+  const fbApp=initializeApp(SAVED.fb);auth=getAuth(fbApp);db=getFirestore(fbApp);
+  $('#li').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value);}catch(e){gerr(e);}};
+  $('#gg').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){gerr(e);}};
+  onAuthStateChanged(auth,onUser);
+}
+</script>
+</body>
+</html>
